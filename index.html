@@ -1116,6 +1116,187 @@
     // Initialize first case
     loadCase(0);
 </script>
+<!-- === بداية كود شاشة البداية وتسجيل البيانات === -->
+<style>
+  #welcome-screen-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #115e59 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 20px;
+    font-family: 'Tajawal', sans-serif;
+    direction: rtl;
+  }
+  .welcome-card {
+    background: #ffffff;
+    border-radius: 20px;
+    max-width: 480px;
+    width: 100%;
+    padding: 32px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    text-align: center;
+    animation: slideUp 0.4s ease-out;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .welcome-icon {
+    width: 68px;
+    height: 68px;
+    background: #ccfbf1;
+    color: #0f766e;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin: 0 auto 16px;
+  }
+  .welcome-card h1 {
+    color: #134e4a;
+    font-size: 24px;
+    margin: 0 0 8px;
+    font-weight: 800;
+  }
+  .welcome-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 24px;
+    line-height: 1.6;
+  }
+  .form-group {
+    text-align: right;
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: inherit;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: #0f766e;
+  }
+  .start-sim-btn {
+    width: 100%;
+    background: #0f766e;
+    color: #ffffff;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .start-sim-btn:hover {
+    background: #115e59;
+  }
+  .start-sim-btn:active {
+    transform: scale(0.98);
+  }
+  .error-msg {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 8px;
+    display: none;
+  }
+  /* شريط عرض بيانات الطالب أعلى اللعبة */
+  #student-badge-bar {
+    background: #f0fdfa;
+    border-bottom: 2px solid #99f6e4;
+    padding: 8px 16px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #115e59;
+    font-weight: 700;
+    direction: rtl;
+  }
+</style>
 
+<div id="welcome-screen-overlay">
+  <div class="welcome-card">
+    <div class="welcome-icon">⚕️</div>
+    <h1>محاكي الصيدلي السريري</h1>
+    <p>منصة التدريب التفاعلي على الحالات السريرية، فحص الوصفات الطبية، واكتشاف التداخلات الدوائية.</p>
+
+    <div class="form-group">
+      <label for="student-name-input">اسم الطالب الكامل *</label>
+      <input type="text" id="student-name-input" placeholder="مثال: أحمد محمد علي" required>
+    </div>
+
+    <div class="form-group">
+      <label for="student-id-input">الرقم الجامعي *</label>
+      <input type="text" id="student-id-input" placeholder="مثال: 202310452" required>
+    </div>
+
+    <div class="form-group">
+      <label for="sim-level-select">المسار التدريبي</label>
+      <select id="sim-level-select">
+        <option value="عام - جميع الحالات">شامل (جميع الحالات السريرية)</option>
+        <option value="الصيدلة المجتمعية">الصيدلة المجتمعية (Community Pharmacy)</option>
+        <option value="الصيدلة السريرية والمستشفيات">الصيدلة السريرية (Hospital & Clinical)</option>
+      </select>
+    </div>
+
+    <button class="start-sim-btn" onclick="startClinicalSimulator()">ابدأ المحاكاة الآن ◀</button>
+    <div id="welcome-error" class="error-msg">يرجى إدخال اسم الطالب والرقم الجامعي للمتابعة.</div>
+  </div>
+</div>
+
+<div id="student-badge-bar">
+  <span id="display-student-info"></span>
+  <span id="display-track-info"></span>
+</div>
+
+<script>
+  function startClinicalSimulator() {
+    const name = document.getElementById('student-name-input').value.trim();
+    const studentId = document.getElementById('student-id-input').value.trim();
+    const track = document.getElementById('sim-level-select').value;
+    const errorEl = document.getElementById('welcome-error');
+
+    if (!name || !studentId) {
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    errorEl.style.display = 'none';
+
+    // حفظ بيانات الطالب للاستخدام في التقرير النهائي
+    window.currentStudent = { name, studentId, track, startTime: new Date().toLocaleTimeString('ar-EG') };
+    localStorage.setItem('pharmacy_sim_student', JSON.stringify(window.currentStudent));
+
+    // إظهار شريط بيانات الطالب أعلى الشاشة
+    const badgeBar = document.getElementById('student-badge-bar');
+    document.getElementById('display-student-info').textContent = `👤 الصيدلي المتدرب: ${name} (${studentId})`;
+    document.getElementById('display-track-info').textContent = `📋 المسار: ${track}`;
+    badgeBar.style.display = 'flex';
+
+    // إخفاء شاشة البداية بسلاسة
+    document.getElementById('welcome-screen-overlay').style.display = 'none';
+  }
+</script>
+<!-- === نهاية كود شاشة البداية وتسجيل البيانات === -->
 </body>
 </html>
