@@ -1298,5 +1298,202 @@
   }
 </script>
 <!-- === نهاية كود شاشة البداية وتسجيل البيانات === -->
+    <!-- === بداية نظام الحسابات السحابية وحفظ التقدم عبر Firebase === -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC6eB70L8uKSjdncqolzhcQ-mwYmRiR8KY",
+    authDomain: "pharmacy-simulator-1d4ab.firebaseapp.com",
+    projectId: "pharmacy-simulator-1d4ab",
+    storageBucket: "pharmacy-simulator-1d4ab.firebasestorage.app",
+    messagingSenderId: "878368898060",
+    appId: "1:878368898060:web:62b3b4face392fbf820229",
+    measurementId: "G-7W0J68PLPJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentUser = null;
+  let isSyncing = false;
+
+  // إنشاء واجهة تسجيل دخول / إنشاء حساب خفيفة وعائمة
+  const authBox = document.createElement("div");
+  authBox.id = "cloud-auth-bar";
+  authBox.style.cssText = `
+    position: fixed;
+    bottom: 14px;
+    left: 14px;
+    z-index: 99999;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+    font-family: inherit;
+    direction: rtl;
+    max-width: 340px;
+    font-size: 0.88rem;
+  `;
+  authBox.innerHTML = `
+    <div id="auth-guest-view">
+      <div style="font-weight:700; margin-bottom:8px; color:#0f172a;">☁️ حساب الطالب (حفظ التقدم)</div>
+      <input id="cloud-email" type="email" placeholder="البريد الإلكتروني" style="width:100%; padding:6px 8px; margin-bottom:6px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
+      <input id="cloud-pass" type="password" placeholder="كلمة المرور (6 أحرف+)" style="width:100%; padding:6px 8px; margin-bottom:8px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
+      <div style="display:flex; gap:6px;">
+        <button id="cloud-login-btn" style="flex:1; padding:6px; border:none; border-radius:6px; background:#0284c7; color:#fff; font-weight:700; cursor:pointer;">دخول</button>
+        <button id="cloud-signup-btn" style="flex:1; padding:6px; border:none; border-radius:6px; background:#0f766e; color:#fff; font-weight:700; cursor:pointer;">حساب جديد</button>
+      </div>
+      <div id="cloud-status" style="margin-top:6px; font-size:0.78rem; color:#475569;">سجّل دخولك لحفظ تقدمك من أي جهاز</div>
+    </div>
+    <div id="auth-user-view" style="display:none;">
+      <div id="cloud-user-label" style="font-weight:700; color:#0f172a; margin-bottom:4px;"></div>
+      <div id="cloud-sync-status" style="font-size:0.78rem; color:#15803d; margin-bottom:8px;">متصل — يتم الحفظ تلقائياً</div>
+      <button id="cloud-logout-btn" style="padding:5px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; color:#0f172a; cursor:pointer; font-size:0.8rem;">تسجيل خروج</button>
+    </div>
+  `;
+  document.body.appendChild(authBox);
+
+  const emailInput = document.getElementById("cloud-email");
+  const passInput = document.getElementById("cloud-pass");
+  const statusEl = document.getElementById("cloud-status");
+  const syncStatusEl = document.getElementById("cloud-sync-status");
+  const guestView = document.getElementById("auth-guest-view");
+  const userView = document.getElementById("auth-user-view");
+  const userLabel = document.getElementById("cloud-user-label");
+
+  // دالة حفظ التقدم الحالي في Firestore
+  async function saveProgressToCloud(nextIdxAfterCase = null) {
+    if (!currentUser || isSyncing) return;
+    try {
+      syncStatusEl.textContent = "جاري الحفظ...";
+      const idxToSave = (typeof nextIdxAfterCase === "number")
+        ? nextIdxAfterCase
+        : (typeof currentCaseIdx === "number" ? currentCaseIdx : 0);
+
+      await setDoc(doc(db, "student_progress", currentUser.uid), {
+        email: currentUser.email,
+        currentCaseIdx: idxToSave,
+        score: typeof score === "number" ? score : 0,
+        caseResults: Array.isArray(caseResults) ? caseResults : [],
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+
+      syncStatusEl.textContent = `تم الحفظ (الحالة ${Math.min(idxToSave + 1, cases.length)} من ${cases.length})`;
+    } catch (err) {
+      console.error("Cloud save error:", err);
+      syncStatusEl.textContent = "تعذر الحفظ الآن";
+    }
+  }
+
+  // دالة تحميل تقدم الطالب عند الدخول
+  async function loadProgressFromCloud(user) {
+    isSyncing = true;
+    try {
+      const snap = await getDoc(doc(db, "student_progress", user.uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        const savedIdx = typeof data.currentCaseIdx === "number" ? data.currentCaseIdx : 0;
+        const savedScore = typeof data.score === "number" ? data.score : 0;
+        const savedResults = Array.isArray(data.caseResults) ? data.caseResults : [];
+
+        currentCaseIdx = savedIdx;
+        score = savedScore;
+        caseResults = savedResults;
+
+        const scoreEl = document.getElementById("score-display");
+        if (scoreEl) scoreEl.textContent = `النقاط: ${score}`;
+
+        if (typeof cases !== "undefined" && currentCaseIdx >= cases.length) {
+          if (typeof showEndScreen === "function") showEndScreen();
+        } else if (typeof loadCase === "function") {
+          document.getElementById("end-screen").style.display = "none";
+          document.getElementById("game-container").style.display = "grid";
+          loadCase(currentCaseIdx);
+        }
+        syncStatusEl.textContent = `تم استعادة تقدمك (الحالة ${Math.min(currentCaseIdx + 1, cases.length)})`;
+      } else {
+        // أول مرة يسجل فيها الطالب: نحفظ حالته الابتدائية
+        await saveProgressToCloud(typeof currentCaseIdx === "number" ? currentCaseIdx : 0);
+      }
+    } catch (err) {
+      console.error("Cloud load error:", err);
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  // ربط الحفظ التلقائي عند الانتقال للحالة التالية أو إعادة اللعب
+  const originalNextCase = window.nextCase;
+  if (typeof originalNextCase === "function") {
+    window.nextCase = function (...args) {
+      const res = originalNextCase.apply(this, args);
+      saveProgressToCloud(currentCaseIdx);
+      return res;
+    };
+  }
+
+  const originalRestartGame = window.restartGame;
+  if (typeof originalRestartGame === "function") {
+    window.restartGame = function (...args) {
+      const res = originalRestartGame.apply(this, args);
+      saveProgressToCloud(0);
+      return res;
+    };
+  }
+
+  // أزرار الدخول / إنشاء حساب / الخروج
+  document.getElementById("cloud-login-btn").addEventListener("click", async () => {
+    statusEl.textContent = "جاري تسجيل الدخول...";
+    try {
+      await signInWithEmailAndPassword(auth, emailInput.value.trim(), passInput.value);
+    } catch (e) {
+      statusEl.textContent = "خطأ في البريد أو كلمة المرور";
+    }
+  });
+
+  document.getElementById("cloud-signup-btn").addEventListener("click", async () => {
+    statusEl.textContent = "جاري إنشاء الحساب...";
+    try {
+      await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passInput.value);
+    } catch (e) {
+      statusEl.textContent = "تحقق من صحة البريد وكلمة المرور (6 أحرف+)";
+    }
+  });
+
+  document.getElementById("cloud-logout-btn").addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (user) {
+      guestView.style.display = "none";
+      userView.style.display = "block";
+      userLabel.textContent = `👤 ${user.email}`;
+      await loadProgressFromCloud(user);
+    } else {
+      guestView.style.display = "block";
+      userView.style.display = "none";
+      statusEl.textContent = "سجّل دخولك لحفظ تقدمك من أي جهاز";
+    }
+  });
+</script>
+<!-- === نهاية نظام الحسابات السحابية وحفظ التقدم عبر Firebase === -->
 </body>
 </html>
