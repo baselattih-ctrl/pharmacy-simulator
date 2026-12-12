@@ -1298,7 +1298,7 @@
   }
 </script>
 <!-- === نهاية كود شاشة البداية وتسجيل البيانات === -->
-    <!-- === بداية نظام الحسابات السحابية وحفظ التقدم عبر Firebase === -->
+<!-- === بداية نظام الحسابات السحابية وحفظ التقدم عبر Firebase === -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
   import {
@@ -1331,114 +1331,367 @@
 
   let currentUser = null;
   let isSyncing = false;
+  let authMode = "login"; // "login" أو "signup"
 
-  // إنشاء واجهة تسجيل دخول / إنشاء حساب خفيفة وعائمة
-  const authBox = document.createElement("div");
-  authBox.id = "cloud-auth-bar";
-  authBox.style.cssText = `
-    position: fixed;
-    bottom: 14px;
-    left: 14px;
-    z-index: 99999;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 12px;
-    padding: 12px 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.14);
-    font-family: inherit;
-    direction: rtl;
-    max-width: 340px;
-    font-size: 0.88rem;
+  function explainAuthError(err) {
+    const code = err?.code || "";
+    if (code === "auth/invalid-email") return "صيغة البريد الإلكتروني غير صحيحة.";
+    if (code === "auth/weak-password") return "كلمة المرور ضعيفة؛ يجب أن تكون 6 أحرف أو أرقام على الأقل.";
+    if (code === "auth/email-already-in-use") return "هذا البريد الإلكتروني مسجل مسبقاً؛ اختر 'تسجيل دخول' بدلاً من 'إنشاء حساب'.";
+    if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+      return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+    }
+    if (code === "auth/operation-not-allowed") {
+      return "تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase Authentication.";
+    }
+    if (code === "auth/network-request-failed") {
+      return "مشكلة في الاتصال بالإنترنت أثناء التواصل مع الخادم.";
+    }
+    return err?.message || "تعذر إتمام العملية، حاول مرة أخرى.";
+  }
+
+  // إخفاء أي شاشة قديمة أو صندوق عائم قديم ومنع الدخول قبل تسجيل الحساب
+  const oldFloatingBar = document.getElementById("cloud-auth-bar");
+  if (oldFloatingBar) oldFloatingBar.remove();
+
+  const styleTag = document.createElement("style");
+  styleTag.textContent = `
+    #cloud-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(15, 23, 42, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      direction: rtl;
+      font-family: inherit;
+    }
+    .cloud-gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .cloud-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cloud-mode-btn {
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cloud-mode-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    .cloud-field {
+      margin-bottom: 10px;
+    }
+    .cloud-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .cloud-field input, .cloud-field select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      box-sizing: border-box;
+    }
+    .cloud-submit-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .cloud-msg {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      min-height: 20px;
+      color: #b91c1c;
+      font-weight: 600;
+    }
+    #cloud-top-pill {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      z-index: 99990;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      direction: rtl;
+      font-size: 0.82rem;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
   `;
-  authBox.innerHTML = `
-    <div id="auth-guest-view">
-      <div style="font-weight:700; margin-bottom:8px; color:#0f172a;">☁️ حساب الطالب (حفظ التقدم)</div>
-      <input id="cloud-email" type="email" placeholder="البريد الإلكتروني" style="width:100%; padding:6px 8px; margin-bottom:6px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
-      <input id="cloud-pass" type="password" placeholder="كلمة المرور (6 أحرف+)" style="width:100%; padding:6px 8px; margin-bottom:8px; border:1px solid #cbd5e1; border-radius:6px; box-sizing:border-box;">
-      <div style="display:flex; gap:6px;">
-        <button id="cloud-login-btn" style="flex:1; padding:6px; border:none; border-radius:6px; background:#0284c7; color:#fff; font-weight:700; cursor:pointer;">دخول</button>
-        <button id="cloud-signup-btn" style="flex:1; padding:6px; border:none; border-radius:6px; background:#0f766e; color:#fff; font-weight:700; cursor:pointer;">حساب جديد</button>
+  document.head.appendChild(styleTag);
+
+  const gateOverlay = document.createElement("div");
+  gateOverlay.id = "cloud-gate-overlay";
+  gateOverlay.innerHTML = `
+    <div class="cloud-gate-card">
+      <h3 style="margin: 0 0 6px; font-size: 1.15rem;">تسجيل الطالب وحفظ التقدم</h3>
+      <p style="margin: 0 0 14px; font-size: 0.85rem; color: #475569;">
+        يجب تسجيل الدخول أو إنشاء حساب لحفظ علاماتك وتقدمك في الحالات السريرية.
+      </p>
+
+      <div class="cloud-mode-tabs">
+        <button type="button" id="tab-login" class="cloud-mode-btn active">تسجيل دخول</button>
+        <button type="button" id="tab-signup" class="cloud-mode-btn">إنشاء حساب جديد</button>
       </div>
-      <div id="cloud-status" style="margin-top:6px; font-size:0.78rem; color:#475569;">سجّل دخولك لحفظ تقدمك من أي جهاز</div>
-    </div>
-    <div id="auth-user-view" style="display:none;">
-      <div id="cloud-user-label" style="font-weight:700; color:#0f172a; margin-bottom:4px;"></div>
-      <div id="cloud-sync-status" style="font-size:0.78rem; color:#15803d; margin-bottom:8px;">متصل — يتم الحفظ تلقائياً</div>
-      <button id="cloud-logout-btn" style="padding:5px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; color:#0f172a; cursor:pointer; font-size:0.8rem;">تسجيل خروج</button>
+
+      <div id="signup-extra-fields" style="display:none;">
+        <div class="cloud-field">
+          <label for="cloud-student-name">اسم الطالب الكامل</label>
+          <input id="cloud-student-name" type="text" placeholder="مثال: باسل أحمد">
+        </div>
+        <div class="cloud-field">
+          <label for="cloud-student-id">الرقم الجامعي</label>
+          <input id="cloud-student-id" type="text" placeholder="مثال: 20231045">
+        </div>
+        <div class="cloud-field">
+          <label for="cloud-student-track">المسار التدريبي</label>
+          <select id="cloud-student-track">
+            <option value="صيدلة سريرية">صيدلة سريرية</option>
+            <option value="صيدلة مجتمعية">صيدلة مجتمعية</option>
+            <option value="تدريب عام">تدريب عام</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="cloud-field">
+        <label for="cloud-email">البريد الإلكتروني</label>
+        <input id="cloud-email" type="email" placeholder="student@example.com">
+      </div>
+      <div class="cloud-field">
+        <label for="cloud-pass">كلمة المرور (6 أحرف أو أكثر)</label>
+        <input id="cloud-pass" type="password" placeholder="••••••••">
+      </div>
+
+      <button type="button" id="cloud-submit-btn" class="cloud-submit-btn">دخول إلى المحاكي</button>
+      <div id="cloud-msg" class="cloud-msg"></div>
     </div>
   `;
-  document.body.appendChild(authBox);
+  document.body.appendChild(gateOverlay);
 
-  const emailInput = document.getElementById("cloud-email");
-  const passInput = document.getElementById("cloud-pass");
-  const statusEl = document.getElementById("cloud-status");
-  const syncStatusEl = document.getElementById("cloud-sync-status");
-  const guestView = document.getElementById("auth-guest-view");
-  const userView = document.getElementById("auth-user-view");
-  const userLabel = document.getElementById("cloud-user-label");
+  const topPill = document.createElement("div");
+  topPill.id = "cloud-top-pill";
+  topPill.innerHTML = `
+    <span id="cloud-pill-text">متصل</span>
+    <button type="button" id="cloud-logout-btn" style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; cursor:pointer; font-size:0.78rem;">خروج</button>
+  `;
+  document.body.appendChild(topPill);
 
-  // دالة حفظ التقدم الحالي في Firestore
-  async function saveProgressToCloud(nextIdxAfterCase = null) {
+  const tabLogin = document.getElementById("tab-login");
+  const tabSignup = document.getElementById("tab-signup");
+  const signupFields = document.getElementById("signup-extra-fields");
+  const submitBtn = document.getElementById("cloud-submit-btn");
+  const msgEl = document.getElementById("cloud-msg");
+  const emailEl = document.getElementById("cloud-email");
+  const passEl = document.getElementById("cloud-pass");
+  const nameEl = document.getElementById("cloud-student-name");
+  const idEl = document.getElementById("cloud-student-id");
+  const trackEl = document.getElementById("cloud-student-track");
+  const pillText = document.getElementById("cloud-pill-text");
+
+  function setMode(mode) {
+    authMode = mode;
+    msgEl.textContent = "";
+    msgEl.style.color = "#b91c1c";
+    if (mode === "login") {
+      tabLogin.classList.add("active");
+      tabSignup.classList.remove("active");
+      signupFields.style.display = "none";
+      submitBtn.textContent = "دخول إلى المحاكي";
+    } else {
+      tabSignup.classList.add("active");
+      tabLogin.classList.remove("active");
+      signupFields.style.display = "block";
+      submitBtn.textContent = "إنشاء حساب والبدء";
+    }
+  }
+
+  tabLogin.addEventListener("click", () => setMode("login"));
+  tabSignup.addEventListener("click", () => setMode("signup"));
+
+  function applyStudentBadge(profile) {
+    window.currentStudent = profile;
+    const badgeBar = document.getElementById("student-badge-bar");
+    const infoEl = document.getElementById("display-student-info");
+    const trackInfoEl = document.getElementById("display-track-info");
+    const welcomeOverlay = document.getElementById("welcome-screen-overlay");
+
+    if (welcomeOverlay) welcomeOverlay.style.display = "none";
+    if (infoEl) infoEl.textContent = `المتدرب: ${profile.name || profile.email} (${profile.studentId || "-"})`;
+    if (trackInfoEl) trackInfoEl.textContent = `المسار: ${profile.track || "تدريب عام"}`;
+    if (badgeBar) badgeBar.style.display = "flex";
+  }
+
+  async function saveProgressToCloud(nextIdxAfterCase = null, extraProfile = null) {
     if (!currentUser || isSyncing) return;
     try {
-      syncStatusEl.textContent = "جاري الحفظ...";
       const idxToSave = (typeof nextIdxAfterCase === "number")
         ? nextIdxAfterCase
         : (typeof currentCaseIdx === "number" ? currentCaseIdx : 0);
 
-      await setDoc(doc(db, "student_progress", currentUser.uid), {
+      const payload = {
         email: currentUser.email,
         currentCaseIdx: idxToSave,
         score: typeof score === "number" ? score : 0,
         caseResults: Array.isArray(caseResults) ? caseResults : [],
         updatedAt: new Date().toISOString()
-      }, { merge: true });
+      };
 
-      syncStatusEl.textContent = `تم الحفظ (الحالة ${Math.min(idxToSave + 1, cases.length)} من ${cases.length})`;
+      if (extraProfile) {
+        payload.name = extraProfile.name || "";
+        payload.studentId = extraProfile.studentId || "";
+        payload.track = extraProfile.track || "تدريب عام";
+      }
+
+      await setDoc(doc(db, "student_progress", currentUser.uid), payload, { merge: true });
+      if (currentUser) {
+        pillText.textContent = `تم الحفظ (${currentUser.email})`;
+      }
     } catch (err) {
       console.error("Cloud save error:", err);
-      syncStatusEl.textContent = "تعذر الحفظ الآن";
+      pillText.textContent = "تعذر الحفظ — تحقق من قواعد Firestore";
     }
   }
 
-  // دالة تحميل تقدم الطالب عند الدخول
   async function loadProgressFromCloud(user) {
     isSyncing = true;
     try {
       const snap = await getDoc(doc(db, "student_progress", user.uid));
-      if (snap.exists()) {
-        const data = snap.data();
-        const savedIdx = typeof data.currentCaseIdx === "number" ? data.currentCaseIdx : 0;
-        const savedScore = typeof data.score === "number" ? data.score : 0;
-        const savedResults = Array.isArray(data.caseResults) ? data.caseResults : [];
+      const data = snap.exists() ? snap.data() : {};
 
-        currentCaseIdx = savedIdx;
-        score = savedScore;
-        caseResults = savedResults;
+      const profile = {
+        name: data.name || nameEl.value.trim() || user.email.split("@")[0],
+        studentId: data.studentId || idEl.value.trim() || "غير محدد",
+        track: data.track || trackEl.value || "تدريب عام",
+        email: user.email
+      };
+      applyStudentBadge(profile);
 
-        const scoreEl = document.getElementById("score-display");
-        if (scoreEl) scoreEl.textContent = `النقاط: ${score}`;
+      const savedIdx = typeof data.currentCaseIdx === "number" ? data.currentCaseIdx : 0;
+      const savedScore = typeof data.score === "number" ? data.score : 0;
+      const savedResults = Array.isArray(data.caseResults) ? data.caseResults : [];
 
-        if (typeof cases !== "undefined" && currentCaseIdx >= cases.length) {
-          if (typeof showEndScreen === "function") showEndScreen();
-        } else if (typeof loadCase === "function") {
-          document.getElementById("end-screen").style.display = "none";
-          document.getElementById("game-container").style.display = "grid";
-          loadCase(currentCaseIdx);
-        }
-        syncStatusEl.textContent = `تم استعادة تقدمك (الحالة ${Math.min(currentCaseIdx + 1, cases.length)})`;
-      } else {
-        // أول مرة يسجل فيها الطالب: نحفظ حالته الابتدائية
-        await saveProgressToCloud(typeof currentCaseIdx === "number" ? currentCaseIdx : 0);
+      currentCaseIdx = savedIdx;
+      score = savedScore;
+      caseResults = savedResults;
+
+      const scoreEl = document.getElementById("score-display");
+      if (scoreEl) scoreEl.textContent = `النقاط: ${score}`;
+
+      if (typeof cases !== "undefined" && currentCaseIdx >= cases.length) {
+        if (typeof showEndScreen === "function") showEndScreen();
+      } else if (typeof loadCase === "function") {
+        const endScreen = document.getElementById("end-screen");
+        const gameContainer = document.getElementById("game-container");
+        if (endScreen) endScreen.style.display = "none";
+        if (gameContainer) gameContainer.style.display = "grid";
+        loadCase(currentCaseIdx);
       }
+
+      if (!snap.exists()) {
+        await saveProgressToCloud(0, profile);
+      }
+      pillText.textContent = `متصل: ${profile.name}`;
     } catch (err) {
       console.error("Cloud load error:", err);
+      msgEl.style.color = "#b91c1c";
+      msgEl.textContent = "تم تسجيل الدخول لكن تعذر قراءة بيانات التقدم من Firestore.";
     } finally {
       isSyncing = false;
     }
   }
 
-  // ربط الحفظ التلقائي عند الانتقال للحالة التالية أو إعادة اللعب
+  submitBtn.addEventListener("click", async () => {
+    const email = emailEl.value.trim();
+    const pass = passEl.value;
+    msgEl.style.color = "#b91c1c";
+
+    if (!email || !pass) {
+      msgEl.textContent = "يرجى إدخال البريد الإلكتروني وكلمة المرور.";
+      return;
+    }
+
+    if (authMode === "signup") {
+      const name = nameEl.value.trim();
+      const studentId = idEl.value.trim();
+      const track = trackEl.value;
+      if (!name || !studentId) {
+        msgEl.textContent = "يرجى إدخال اسم الطالب والرقم الجامعي لإنشاء الحساب.";
+        return;
+      }
+      submitBtn.disabled = true;
+      msgEl.style.color = "#0f766e";
+      msgEl.textContent = "جاري إنشاء الحساب...";
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await setDoc(doc(db, "student_progress", cred.user.uid), {
+          email,
+          name,
+          studentId,
+          track,
+          currentCaseIdx: 0,
+          score: 0,
+          caseResults: [],
+          createdAt: new Date().toISOString()
+        }, { merge: true });
+        msgEl.textContent = "";
+      } catch (err) {
+        msgEl.style.color = "#b91c1c";
+        msgEl.textContent = explainAuthError(err);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    } else {
+      submitBtn.disabled = true;
+      msgEl.style.color = "#0284c7";
+      msgEl.textContent = "جاري تسجيل الدخول...";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        msgEl.textContent = "";
+      } catch (err) {
+        msgEl.style.color = "#b91c1c";
+        msgEl.textContent = explainAuthError(err);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+  });
+
+  document.getElementById("cloud-logout-btn").addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
   const originalNextCase = window.nextCase;
   if (typeof originalNextCase === "function") {
     window.nextCase = function (...args) {
@@ -1457,40 +1710,15 @@
     };
   }
 
-  // أزرار الدخول / إنشاء حساب / الخروج
-  document.getElementById("cloud-login-btn").addEventListener("click", async () => {
-    statusEl.textContent = "جاري تسجيل الدخول...";
-    try {
-      await signInWithEmailAndPassword(auth, emailInput.value.trim(), passInput.value);
-    } catch (e) {
-      statusEl.textContent = "خطأ في البريد أو كلمة المرور";
-    }
-  });
-
-  document.getElementById("cloud-signup-btn").addEventListener("click", async () => {
-    statusEl.textContent = "جاري إنشاء الحساب...";
-    try {
-      await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passInput.value);
-    } catch (e) {
-      statusEl.textContent = "تحقق من صحة البريد وكلمة المرور (6 أحرف+)";
-    }
-  });
-
-  document.getElementById("cloud-logout-btn").addEventListener("click", async () => {
-    await signOut(auth);
-  });
-
   onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     if (user) {
-      guestView.style.display = "none";
-      userView.style.display = "block";
-      userLabel.textContent = `👤 ${user.email}`;
+      gateOverlay.style.display = "none";
+      topPill.style.display = "flex";
       await loadProgressFromCloud(user);
     } else {
-      guestView.style.display = "block";
-      userView.style.display = "none";
-      statusEl.textContent = "سجّل دخولك لحفظ تقدمك من أي جهاز";
+      gateOverlay.style.display = "flex";
+      topPill.style.display = "none";
     }
   });
 </script>
