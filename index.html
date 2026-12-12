@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المحاكي الصيدلي السريري | تدريب طلاب الصيدلة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --primary-light: #ccfbf1;
+            --secondary: #0284c7;
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --warning: #d97706;
+            --warning-bg: #fef3c7;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1280px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 960px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Patient Box */
+        .patient-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .patient-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .patient-meta h3 {
+            font-size: 1.15rem;
+            color: var(--text-dark);
+        }
+
+        .patient-meta span {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: inline-block;
+            margin-left: 12px;
+        }
+
+        .dialogue-box {
+            background: #f0fdfa;
+            border-right: 4px solid var(--primary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+        }
+
+        .rx-box {
+            background: #fffbeb;
+            border: 1px dashed #f59e0b;
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .rx-box strong {
+            color: #b45309;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Questions Panel */
+        .questions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .questions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .q-btn {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-align: right;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            color: var(--text-dark);
+        }
+
+        .q-btn:hover:not(:disabled) {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .q-btn:disabled {
+            background: #e2e8f0;
+            color: #64748b;
+            cursor: default;
+        }
+
+        .answers-log {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 0.85rem;
+            min-height: 90px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .answer-item {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.92rem;
+        }
+
+        .answer-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .answer-q {
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        /* Pharmacy Shelf & Actions */
+        .search-bar {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .drugs-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            max-height: 270px;
+            overflow-y: auto;
+            padding-left: 4px;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .drugs-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .drug-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            background: #ffffff;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .drug-card.selected {
+            border: 2px solid var(--primary);
+            background: #f0fdfa;
+        }
+
+        .drug-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        .drug-generic {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .drug-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-info {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .btn-select {
+            background: var(--primary);
+            color: white;
+            flex: 1;
+        }
+
+        .drug-card.selected .btn-select {
+            background: var(--danger);
+        }
+
+        /* Decision & Counseling */
+        .decision-group {
+            margin-bottom: 1rem;
+        }
+
+        .decision-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .radio-label {
+            flex: 1;
+            min-width: 140px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .radio-label input {
+            accent-color: var(--primary);
+        }
+
+        .counseling-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 1.2rem;
+        }
+
+        @media (max-width: 600px) {
+            .counseling-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .check-label {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            background: #f8fafc;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .feedback-banner {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .feedback-pass {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid #86efac;
+        }
+
+        .feedback-fail {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fca5a5;
+        }
+
+        .rationale-box {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .rationale-box h4 {
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+        }
+
+        .leaflet-row {
+            margin-bottom: 10px;
+            font-size: 0.92rem;
+        }
+
+        .leaflet-row strong {
+            color: var(--primary-dark);
+        }
+
+        .badge-difficulty {
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <span>⚕️</span>
+        <span>المحاكي الصيدلي السريري (PharmSim)</span>
+    </div>
+    <div class="stats-bar">
+        <div class="stat-badge" id="case-counter">الحالة: 1 / 6</div>
+        <div class="stat-badge" id="score-display">النقاط: 0</div>
+    </div>
+</header>
+
+<div class="container" id="game-container">
+    <!-- Left Column: Patient & Clinical Interview -->
+    <div class="card">
+        <div class="section-title">
+            <span>ملف المريض والاستجواب السريري</span>
+            <span class="badge-difficulty" id="case-category">OTC</span>
+        </div>
+
+        <div class="patient-header">
+            <div class="patient-avatar" id="p-avatar">👨</div>
+            <div class="patient-meta">
+                <h3 id="p-name">اسم المريض</h3>
+                <div>
+                    <span id="p-age">العمر: --</span>
+                    <span id="p-weight">الوزن: --</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dialogue-box" id="p-complaint">
+            شكوى المريض تظهر هنا...
+        </div>
+
+        <div class="rx-box" id="p-rx-box" style="display: none;">
+            <strong>📋 الوصفة الطبية المقدمة:</strong>
+            <span id="p-rx-text"></span>
+        </div>
+
+        <div style="font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; color: var(--text-dark);">
+            🔍 اسأل المريض لجمع التاريخ المرضي والدوائي (History Taking):
+        </div>
+        <div class="questions-grid" id="questions-container"></div>
+
+        <div style="font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-muted);">
+            سجل إجابات المريض:
+        </div>
+        <div class="answers-log" id="answers-log">
+            <div style="color: #94a3b8; font-size: 0.88rem; text-align: center; padding-top: 20px;">
+                لم تطرح أي سؤال بعد. اختر الأسئلة أعلاه قبل اتخاذ قرار الصرف.
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Pharmacy Shelf & Pharmacist Action -->
+    <div class="card">
+        <div class="section-title">
+            <span>رف الأدوية والقرار الصيدلاني</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted);" id="selected-drug-indicator">الدواء المختار: لا يوجد</span>
+        </div>
+
+        <input type="text" class="search-bar" id="drug-search" placeholder="ابحث بالاسم التجاري أو المادة الفعالة (مثال: Paracetamol, Ibuprofen)...">
+
+        <div class="drugs-list" id="drugs-container"></div>
+
+        <div class="decision-group">
+            <div style="font-weight: 700; margin-bottom: 6px; font-size: 0.95rem;">1. القرار المهني للصيدلي:</div>
+            <div class="decision-options">
+                <label class="radio-label">
+                    <input type="radio" name="decision" value="dispense" checked>
+                    صرف الدواء المختار
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="decision" value="refer">
+                    إحالة للطبيب / الطوارئ
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="decision" value="contact_dr">
+                    التواصل مع الطبيب لتعديل الوصفة
+                </label>
+            </div>
+        </div>
+
+        <div class="decision-group">
+            <div style="font-weight: 700; margin-bottom: 6px; font-size: 0.95rem;">2. التثقيف الدوائي للمريض (Counseling):</div>
+            <div class="counseling-grid" id="counseling-container"></div>
+        </div>
+
+        <button class="submit-btn" onclick="evaluateCase()">اعتماد القرار وإنهاء الحالة ✔</button>
+    </div>
+</div>
+
+<!-- End Screen -->
+<div class="container" id="end-screen" style="display: none; grid-template-columns: 1fr;">
+    <div class="card" style="text-align: center; padding: 3rem 1.5rem;">
+        <div style="font-size: 4rem; margin-bottom: 1rem;">🎓</div>
+        <h2 style="color: var(--primary-dark); font-size: 1.8rem; margin-bottom: 0.5rem;">أتممت التدريب السريري بنجاح!</h2>
+        <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 1.5rem;" id="final-summary"></p>
+        <div style="max-width: 650px; margin: 0 auto 2rem; text-align: right;" id="final-breakdown"></div>
+        <button class="submit-btn" style="max-width: 280px;" onclick="restartGame()">إعادة التدريب من البداية 🔄</button>
+    </div>
+</div>
+
+<!-- Drug Leaflet Modal -->
+<div class="modal-overlay" id="leaflet-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-drug-title" style="color: var(--primary-dark);">النشرة الدوائية</h3>
+            <button class="close-btn" onclick="closeModal('leaflet-modal')">&times;</button>
+        </div>
+        <div id="modal-drug-body"></div>
+    </div>
+</div>
+
+<!-- Case Feedback Modal -->
+<div class="modal-overlay" id="feedback-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="color: var(--primary-dark);">التقييم السريري للحالة</h3>
+        </div>
+        <div id="feedback-body"></div>
+        <button class="submit-btn" id="next-case-btn" onclick="nextCase()">الانتقال للحالة التالية ⬅</button>
+    </div>
+</div>
+
+<script>
+    // Drug Database
+    const drugsDB = [
+        {
+            id: "paracetamol_500",
+            trade: "Panadol 500mg Tab",
+            generic: "Paracetamol (Acetaminophen)",
+            class: "مسكن للألم وخافض للحرارة",
+            indications: "الصداع، آلام الأسنان والمفاصل الخفيفة إلى المتوسطة، والحمى.",
+            contraindications: "القصور الكبدي الشديد، فرط الحساسية للدواء.",
+            interactions: "آمن مع الوارفارين بالجرعات الاعتيادية القصيرة، لا يسبب تهيج المعدة.",
+            counseling: "الجرعة القصوى للبالغين 4 غرام يومياً (8 أقراص). تجنب دمجه مع أدوية رشح أخرى تحتوي على باراسيتامول."
+        },
+        {
+            id: "ibuprofen_400",
+            trade: "Brufen 400mg Tab",
+            generic: "Ibuprofen (NSAID)",
+            class: "مضاد التهاب غير ستيرويدي",
+            indications: "الآلام الالتهابية، آلام الأسنان، صداع التوتر، الحمى.",
+            contraindications: "قرحة المعدة النشطة، القصور الكلوي الشديد، الثلث الثالث من الحمل، مرضى الربو المتحسسين للأسبرين.",
+            interactions: "يزيد خطر النزيف الهضمي بشدة عند دمجه مع مضادات التخثر (مثل الوارفارين) أو الكورتيكوستيرويدات.",
+            counseling: "يؤخذ بعد الطعام لتقليل تهيج المعدة."
+        },
+        {
+            id: "paracetamol_susp",
+            trade: "Adol 120mg/5ml Susp",
+            generic: "Paracetamol Suspension",
+            class: "خافض حرارة ومسكن للأطفال",
+            indications: "الحمى والألم عند الرضع والأطفال.",
+            contraindications: "القصور الكبدي الحاد.",
+            interactions: "قليل التداخلات الدوائية.",
+            counseling: "الجرعة للأطفال 10-15 ملغ/كغ كل 4-6 ساعات. رج العبوة جيداً واستخدم المحقن المدرج."
+        },
+        {
+            id: "doxycycline_100",
+            trade: "Vibramycin 100mg Cap",
+            generic: "Doxycycline",
+            class: "مضاد حيوي (Tetracycline)",
+            indications: "التهابات الجهاز التنفسي، حب الشباب، بعض الالتهابات البكتيرية.",
+            contraindications: "الحمل، الرضاعة، الأطفال أقل من 8 سنوات (يسبب تصبغ الأسنان الدائم).",
+            interactions: "يتحد مع الكالسيوم، الحديد، المغنيسيوم، ومضادات الحموضة مما يمنع امتصاصه.",
+            counseling: "يؤخذ مع كوب ماء كامل بوضعية الجلوس أو الوقوف لتجنب تقرح المريء، ويفصل بساعتين عن الحليب ومضادات الحموضة."
+        },
+        {
+            id: "lisinopril_10",
+            trade: "Zestril 10mg Tab",
+            generic: "Lisinopril (ACE Inhibitor)",
+            class: "مثبط الإنزيم المحول للأنجيوتنسين",
+            indications: "ارتفاع ضغط الدم، قصور القلب، اعتلال الكلية السكري.",
+            contraindications: "الحمل (مشوه للأجنة)، وذمة وعائية سابقة، تضيق الشريان الكلوي الثنائي.",
+            interactions: "مدرات البول الحافظة للبوتاسيوم، مكملات البوتاسيوم، مضادات الالتهاب غير الستيرويدية.",
+            counseling: "قد يسبب سعالاً جافاً مستمراً نتيجة تراكم البراديكينين؛ يستلزم مراجعة الطبيب لتبديله إلى فئة ARB."
+        },
+        {
+            id: "dextromethorphan",
+            trade: "Tussilar Syrup",
+            generic: "Dextromethorphan",
+            class: "مثبط للسعال الجاف",
+            indications: "السعال الجاف غير المصحوب ببلغم.",
+            contraindications: "السعال المزمن المصحوب ببلغم، الاستخدام المتزامن مع مثبطات MAO.",
+            interactions: "مضادات الاكتئاب SSRIs (خطر متلازمة السيروتونين).",
+            counseling: "يعالج العرض فقط ولا يعالج السعال الناتج عن أدوية الضغط."
+        },
+        {
+            id: "isotretinoin_20",
+            trade: "Roaccutane 20mg Cap",
+            generic: "Isotretinoin",
+            class: "ريتينويد جهازي لعلاج حب الشباب الشديد",
+            indications: "حب الشباب العقدي الشديد المقاوم للعلاجات الأخرى.",
+            contraindications: "الحمل القائم أو المحتمل (مشوه خطير جداً للأجنة - Category X)، الرضاعة، القصور الكبدي.",
+            interactions: "التتراسيكلينات (خطر ارتفاع الضغط داخل الجمجمة)، مكملات فيتامين A.",
+            counseling: "يمنع منعاً باتاً للحوامل؛ يجب استخدام وسيلتين لمنع الحمل قبل وأثناء وبعد العلاج بشهر."
+        },
+        {
+            id: "antacid_susp",
+            trade: "Gaviscon Advance Susp",
+            generic: "Sodium Alginate + Potassium Bicarbonate",
+            class: "مضاد للحموضة والارتجاع المريئي",
+            indications: "حرقة المعدة والارتجاع المعدي المريئي الخفيف.",
+            contraindications: "فرط الحساسية للمكونات.",
+            interactions: "قد يقلل امتصاص بعض الأدوية (يفصل بساعتين).",
+            counseling: "يؤخذ بعد الوجبات وعند النوم، ولا يغني عن الطوارئ عند وجود ألم صدري قلبي."
+        }
+    ];
+
+    // Clinical Cases
+    const cases = [
+        {
+            id: 1,
+            category: "تداخلات دوائية (OTC)",
+            avatar: "👴",
+            name: "أبو سامي",
+            age: "66 سنة",
+            weight: "82 كغ",
+            complaint: "مساء الخير يا دكتور، عندي وجع أسنان شديد من الصبح وبدي علبة بروفين (Ibuprofen) أو أي مسكن قوي يريحني بسرعة.",
+            rx: null,
+            questions: [
+                { q: "هل تعاني من أي أمراض مزمنة؟", a: "نعم، عندي رجفان أذيني في القلب ومركب صمام صناعي.", key: true },
+                { q: "ما هي الأدوية التي تتناولها بانتظام؟", a: "آخذ دواء مسيل للدم اسمه وارفارين (Warfarin 5mg) يومياً.", key: true },
+                { q: "هل لديك حساسية من أي دواء؟", a: "لا، ما عندي حساسية من أي دواء.", key: false },
+                { q: "هل تعاني من مشاكل في المعدة أو الكلى؟", a: "الحمد لله لا، بس طبيبي حذرني من النزيف.", key: false }
+            ],
+            correctDecision: "dispense",
+            correctDrug: "paracetamol_500",
+            counselingOptions: [
+                "تجنب مضادات الالتهاب (مثل البروفين) لأنها تسبب نزيفاً خطيراً مع الوارفارين",
+                "الالتزام بالجرعة القصوى للباراسيتامول (لا تتجاوز 4 غرام يومياً)",
+                "تناول البروفين بعد الأكل مباشرة لحماية المعدة",
+                "مراجعة طبيب الأسنان لعلاج سبب الألم"
+            ],
+            correctCounseling: [0, 1, 3],
+            rationale: "المريض يتناول الوارفارين (Warfarin). صرف الإيبوبروفين (NSAID) يرفع خطر النزيف الهضمي والجهازي بشكل خطير ويثبط تجمع الصفائح الدموية. البديل الآمن لتسكين الألم المؤقت هو الباراسيتامول (Paracetamol) بالجرعات الموصى بها مع توجيهه لطبيب الأسنان."
+        },
+        {
+            id: 2,
+            category: "حساب جرعات الأطفال",
+            avatar: "👩",
+            name: "أم كريم (الطفل كريم)",
+            age: "3 سنوات",
+            weight: "15 كغ",
+            complaint: "ابني حرارته 38.7 من ساعتين وما عنده أعراض تانية، عندي بالبيت شراب باراسيتامول تركيز (120mg / 5ml)، قديش أعطيه بالملليلتر؟",
+            rx: null,
+            questions: [
+                { q: "كم وزن الطفل بالضبط؟", a: "وزنه 15 كيلوغرام.", key: true },
+                { q: "هل أعطيته أي خافض حرارة آخر خلال آخر 4 ساعات؟", a: "لا، لسا ما أعطيته ولا شيء.", key: true },
+                { q: "هل الطفل يعاني من خمول شديد أو طفح جلدي أو تشنجات؟", a: "لا، يلعب شوي بس دافي ومتضايق من الحرارة.", key: false },
+                { q: "هل يشرب سوائل بشكل جيد؟", a: "نعم، يشرب ماء وعصير طبيعي.", key: false }
+            ],
+            correctDecision: "dispense",
+            correctDrug: "paracetamol_susp",
+            counselingOptions: [
+                "الجرعة المناسبة هي 7.5 مل (تعادل 180 ملغ) كل 4-6 ساعات عند الحاجة",
+                "الجرعة المناسبة هي 15 مل كل 4 ساعات",
+                "استخدام المحقن المدرج (السرنجة) بدلاً من ملعقة الطعام لضمان دقة الجرعة",
+                "مراجعة الطبيب إذا استمرت الحرارة أكثر من 3 أيام أو ظهرت علامات خطر"
+            ],
+            correctCounseling: [0, 2, 3],
+            rationale: "جرعة الباراسيتامول للأطفال هي 10-15 ملغ/كغ للجرعة الواحدة. لطفل وزنه 15 كغ: الجرعة الوسطى (12-15 ملغ/كغ) = 180 إلى 225 ملغ. وبما أن التركيز 120 ملغ لكل 5 مل (أي 24 ملغ/مل)، فإن 7.5 مل تعطي 180 ملغ، وهي جرعة دقيقة وآمنة تماماً."
+        },
+        {
+            id: 3,
+            category: "تثقيف دوائي (وصفة طبية)",
+            avatar: "🧑",
+            name: "طارق",
+            age: "24 سنة",
+            weight: "74 كغ",
+            complaint: "مرحباً، الطبيب كتب لي هذا المضاد الحيوي لعلاج التهاب بالصدر، كيف أستخدمه صح؟",
+            rx: "Vibramycin 100mg (Doxycycline) — حبة كل 12 ساعة لمدة 7 أيام.",
+            questions: [
+                { q: "هل تتناول مكملات غذائية أو مضادات حموضة؟", a: "نعم، آخذ حبوب كالسيوم وفيتامينات يومياً بعد الفطور.", key: true },
+                { q: "هل تشرب الحليب أو مشتقاته بكثرة مع وجباتك؟", a: "نعم، أشرب كوب حليب كبير كل صباح مع الدواء.", key: true },
+                { q: "هل لديك حساسية من مجموعة التتراسيكلين؟", a: "لا، استخدمته قبل سنتين بدون مشاكل.", key: false }
+            ],
+            correctDecision: "dispense",
+            correctDrug: "doxycycline_100",
+            counselingOptions: [
+                "الفصل بساعتين على الأقل بين الدوكسيسيكلين وبين الحليب أو الكالسيوم أو مضادات الحموضة",
+                "بلع الكبسولة مع كوب ماء كامل والبقاء بوضعية الجلوس أو الوقوف 30 دقيقة لمنع تقرح المريء",
+                "تناول الكبسولة مع كوب حليب دافئ قبل النوم مباشرة",
+                "استخدام واقي شمس لأن الدواء قد يزيد التحسس الضوئي"
+            ],
+            correctCounseling: [0, 1, 3],
+            rationale: "الدوكسيسيكلين يشكل معقدات غير قابلة للامتصاص (Chelation) مع الكالسيوم والحديد والمغنيسيوم، لذا يجب فصله بساعتين عن الحليب والمكملات. كما أنه يسبب التهاب وتقرح المريء إذا أُخذ بكمية ماء قليلة قبل الاستلقاء."
+        },
+        {
+            id: 4,
+            category: "آثار جانبية للأدوية",
+            avatar: "🧔",
+            name: "الأستاذ محمود",
+            age: "55 سنة",
+            weight: "88 كغ",
+            complaint: "يا دكتور صارلي أسبوعين عندي كحة ناشفة بتزيد بالليل وما فيها بلغم أبداً، أعطيني شراب للسعال الجاف يوقفها.",
+            rx: null,
+            questions: [
+                { q: "هل بدأت بتناول أي دواء جديد مؤخراً؟", a: "نعم، قبل شهر طبيب القلب صرف لي دواء ضغط جديد اسمه Zestril (Lisinopril).", key: true },
+                { q: "هل تعاني من حرارة أو ضيق نفس أو بلغم؟", a: "لا أبداً، مجرد كحة ناشفة مستمرة ومزعجة.", key: true },
+                { q: "هل أنت مدخن؟", a: "لا، تركت التدخين من 10 سنوات.", key: false }
+            ],
+            correctDecision: "refer",
+            correctDrug: null,
+            counselingOptions: [
+                "السعال الجاف أثر جانبي شائع لدواء الضغط (Lisinopril) ولا يُعالج بشراب السعال",
+                "عدم إيقاف دواء الضغط فجأة من تلقاء نفسك ومراجعة الطبيب لاستبداله بدواء بديل (مثل فئة ARB)",
+                "شراء شراب مثبط للسعال والاستمرار عليه مدى الحياة",
+                "مراقبة ضغط الدم بانتظام لحين موعد الطبيب"
+            ],
+            correctCounseling: [0, 1, 3],
+            rationale: "مثبطات الإنزيم المحول للأنجيوتنسين (ACE Inhibitors مثل Lisinopril) تسبب سعالاً جافاً مستمراً لدى 10-20% من المرضى بسبب تراكم مادة البراديكينين. صرف شراب للسعال خطأ سريري؛ الحل الصحيح هو إحالته للطبيب لاستبدال الدواء بـ ARB مع تنبيهه لعدم إيقاف علاج الضغط فجأة."
+        },
+        {
+            id: 5,
+            category: "سلامة الدواء والحمل",
+            avatar: "🧕",
+            name: "سارة",
+            age: "27 سنة",
+            weight: "64 كغ",
+            complaint: "مساء الخير، بدي أجدد علبة الروأكيوتان (Roaccutane) هاي، خلصت علبتي أمس.",
+            rx: "Roaccutane 20mg (Isotretinoin) — وصفة قديمة من شهرين.",
+            questions: [
+                { q: "هل أنتِ متزوجة أو هناك أي احتمالية لوجود حمل؟", a: "تزوجت قبل شهرين، والدورة متأخرة عندي 10 أيام!", key: true },
+                { q: "هل أجريتِ فحص حمل مخبري هذا الشهر قبل تجديد الوصفة؟", a: "لا، ما عملت فحص حمل.", key: true },
+                { q: "هل تستخدمين وسيلتين لمنع الحمل؟", a: "لا، توقفت عن حبوب منع الحمل بعد الزواج.", key: true }
+            ],
+            correctDecision: "refer",
+            correctDrug: null,
+            counselingOptions: [
+                "إيقاف الدواء فوراً وعدم صرفه لأن الأيزوتريتينوين يسبب تشوهات خلقية خطيرة جداً للجنين",
+                "إجراء فحص حمل فوراً ومراجعة طبيب النسائية والجلدية بأسرع وقت",
+                "صرف علبة واحدة فقط لحين التأكد من نتيجة الحمل",
+                "تجنب التبرع بالدم أثناء العلاج ولمدة شهر بعد إيقافه"
+            ],
+            correctCounseling: [0, 1, 3],
+            rationale: "الأيزوتريتينوين (Isotretinoin) من أشد الأدوية تشويهاً للأجنة (Teratogenic - Category X). يُمنع صرفه منعاً باتاً عند وجود أي شك بالحمل أو غياب فحص حمل سلبي حديث، ويجب توجيه المريضة فوراً لإجراء فحص حمل ومراجعة الطبيب."
+        },
+        {
+            id: 6,
+            category: "تمييز الحالات الطارئة (Red Flags)",
+            avatar: "👨‍💼",
+            name: "السيد فؤاد",
+            age: "58 سنة",
+            weight: "94 كغ",
+            complaint: "أعطيني أسرع شراب للحموضة يا دكتور، حاسس بثقل وضغط بنص صدري من نص ساعة بعد ما طلعت الدرج.",
+            rx: null,
+            questions: [
+                { q: "صف لي طبيعة الألم وهل ينتقل لمكان آخر؟", a: "مثل حجر ثقيل على صدري، والألم ممتد لكتفي اليسار وفكي.", key: true },
+                { q: "هل يصاحب الألم تعرق بارد أو غثيان أو ضيق نفس؟", a: "نعم، عرقان بارد وحاسس بدوخة وضيق نفس.", key: true },
+                { q: "هل لديك تاريخ مع السكري أو ارتفاع الضغط أو الكوليسترول؟", a: "نعم، عندي سكري وضغط مرتفع.", key: true }
+            ],
+            correctDecision: "refer",
+            correctDrug: null,
+            counselingOptions: [
+                "التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف لأن الأعراض تشير لاحتمال جلطة قلبية وليست حموضة",
+                "عدم قيادة السيارة بنفسك وطلب المساعدة الفورية",
+                "تناول شراب مضاد للحموضة والانتظار ساعتين في المنزل",
+                "الجلوس بوضعية مريحة لحين وصول الطوارئ"
+            ],
+            correctCounseling: [0, 1, 3],
+            rationale: "وجود ألم ضاغط في منتصف الصدر يمتد للكتف الأيسر والفك مع تعرق بارد وضيق نفس لدى مريض سكري وضغط هو علامة خطر حمراء (Red Flag) لاحتشاء عضلة القلب (MI). إعطاء مضاد حموضة وتأخير نقله للطوارئ يهدد حياته."
+        }
+    ];
+
+    let currentCaseIdx = 0;
+    let score = 0;
+    let selectedDrugId = null;
+    let askedQuestions = new Set();
+    let caseResults = [];
+
+    function loadCase(index) {
+        const c = cases[index];
+        selectedDrugId = null;
+        askedQuestions.clear();
+
+        document.getElementById('case-counter').textContent = `الحالة: ${index + 1} / ${cases.length}`;
+        document.getElementById('case-category').textContent = c.category;
+        document.getElementById('p-avatar').textContent = c.avatar;
+        document.getElementById('p-name').textContent = c.name;
+        document.getElementById('p-age').textContent = `العمر: ${c.age}`;
+        document.getElementById('p-weight').textContent = `الوزن: ${c.weight}`;
+        document.getElementById('p-complaint').textContent = `"${c.complaint}"`;
+
+        const rxBox = document.getElementById('p-rx-box');
+        if (c.rx) {
+            rxBox.style.display = 'block';
+            document.getElementById('p-rx-text').textContent = c.rx;
+        } else {
+            rxBox.style.display = 'none';
+        }
+
+        // Render questions
+        const qContainer = document.getElementById('questions-container');
+        qContainer.innerHTML = '';
+        c.questions.forEach((item, qIdx) => {
+            const btn = document.createElement('button');
+            btn.className = 'q-btn';
+            btn.textContent = item.q;
+            btn.onclick = () => askQuestion(qIdx, btn);
+            qContainer.appendChild(btn);
+        });
+
+        // Reset answers log
+        document.getElementById('answers-log').innerHTML = `
+            <div style="color: #94a3b8; font-size: 0.88rem; text-align: center; padding-top: 20px;">
+                لم تطرح أي سؤال بعد. اختر الأسئلة أعلاه قبل اتخاذ قرار الصرف.
+            </div>
+        `;
+
+        // Render counseling checkboxes
+        const cContainer = document.getElementById('counseling-container');
+        cContainer.innerHTML = '';
+        c.counselingOptions.forEach((opt, idx) => {
+            const label = document.createElement('label');
+            label.className = 'check-label';
+            label.innerHTML = `<input type="checkbox" value="${idx}"> <span>${opt}</span>`;
+            cContainer.appendChild(label);
+        });
+
+        // Reset radios & drugs
+        document.querySelector('input[name="decision"][value="dispense"]').checked = true;
+        document.getElementById('drug-search').value = '';
+        updateSelectedDrugUI();
+        renderDrugs('');
+    }
+
+    function askQuestion(qIdx, btnElement) {
+        if (askedQuestions.has(qIdx)) return;
+        const c = cases[currentCaseIdx];
+        const log = document.getElementById('answers-log');
+
+        if (askedQuestions.size === 0) {
+            log.innerHTML = '';
+        }
+
+        askedQuestions.add(qIdx);
+        btnElement.disabled = true;
+
+        const div = document.createElement('div');
+        div.className = 'answer-item';
+        div.innerHTML = `
+            <div class="answer-q">س: ${c.questions[qIdx].q}</div>
+            <div>ج: ${c.questions[qIdx].a}</div>
+        `;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function renderDrugs(filterText) {
+        const container = document.getElementById('drugs-container');
+        container.innerHTML = '';
+        const query = filterText.toLowerCase().trim();
+
+        const filtered = drugsDB.filter(d =>
+            d.trade.toLowerCase().includes(query) ||
+            d.generic.toLowerCase().includes(query) ||
+            d.class.toLowerCase().includes(query)
+        );
+
+        filtered.forEach(drug => {
+            const isSelected = selectedDrugId === drug.id;
+            const card = document.createElement('div');
+            card.className = `drug-card ${isSelected ? 'selected' : ''}`;
+            card.innerHTML = `
+                <div>
+                    <div class="drug-name">${drug.trade}</div>
+                    <div class="drug-generic">${drug.generic}</div>
+                </div>
+                <div class="drug-actions">
+                    <button class="btn-sm btn-info" onclick="openLeaflet('${drug.id}')">النشرة 📄</button>
+                    <button class="btn-sm btn-select" onclick="toggleDrug('${drug.id}')">
+                        ${isSelected ? 'إلغاء الاختيار ✖' : 'اختيار للصرف'}
+                    </button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    document.getElementById('drug-search').addEventListener('input', (e) => {
+        renderDrugs(e.target.value);
+    });
+
+    function toggleDrug(drugId) {
+        selectedDrugId = (selectedDrugId === drugId) ? null : drugId;
+        updateSelectedDrugUI();
+        renderDrugs(document.getElementById('drug-search').value);
+    }
+
+    function updateSelectedDrugUI() {
+        const indicator = document.getElementById('selected-drug-indicator');
+        if (!selectedDrugId) {
+            indicator.textContent = 'الدواء المختار: لا يوجد';
+            indicator.style.color = 'var(--text-muted)';
+        } else {
+            const drug = drugsDB.find(d => d.id === selectedDrugId);
+            indicator.textContent = `الدواء المختار: ${drug.trade}`;
+            indicator.style.color = 'var(--primary-dark)';
+            indicator.style.fontWeight = '700';
+        }
+    }
+
+    function openLeaflet(drugId) {
+        const drug = drugsDB.find(d => d.id === drugId);
+        document.getElementById('modal-drug-title').textContent = `${drug.trade} (${drug.generic})`;
+        document.getElementById('modal-drug-body').innerHTML = `
+            <div class="leaflet-row"><strong>التصنيف الدوائي:</strong> ${drug.class}</div>
+            <div class="leaflet-row"><strong>دواعي الاستعمال:</strong> ${drug.indications}</div>
+            <div class="leaflet-row"><strong>موانع الاستعمال:</strong> ${drug.contraindications}</div>
+            <div class="leaflet-row"><strong>التداخلات الدوائية:</strong> ${drug.interactions}</div>
+            <div class="leaflet-row"><strong>تعليمات الصيدلي:</strong> ${drug.counseling}</div>
+        `;
+        document.getElementById('leaflet-modal').style.display = 'flex';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function evaluateCase() {
+        const c = cases[currentCaseIdx];
+        const decision = document.querySelector('input[name="decision"]:checked').value;
+        const checkedBoxes = Array.from(document.querySelectorAll('#counseling-container input:checked')).map(cb => parseInt(cb.value));
+
+        let casePoints = 0;
+        let notes = [];
+
+        // 1. Check key questions (max 25 pts)
+        const keyQuestionsIndices = c.questions.map((q, idx) => q.key ? idx : -1).filter(idx => idx !== -1);
+        const askedKeyCount = keyQuestionsIndices.filter(idx => askedQuestions.has(idx)).length;
+        if (askedKeyCount === keyQuestionsIndices.length) {
+            casePoints += 25;
+            notes.push("✅ جمعت التاريخ المرضي والدوائي الأساسي بنجاح (+25 نقطة).");
+        } else {
+            notes.push(`⚠️ فاتتك أسئلة جوهرية قبل اتخاذ القرار (${askedKeyCount}/${keyQuestionsIndices.length}).`);
+        }
+
+        // 2. Check decision & drug (max 50 pts)
+        let isSafeDecision = false;
+        if (decision === c.correctDecision && selectedDrugId === c.correctDrug) {
+            casePoints += 50;
+            isSafeDecision = true;
+            notes.push("✅ القرار الصيدلاني واختيار الدواء صحيح وآمن تماماً (+50 نقطة).");
+        } else {
+            notes.push("❌ خطأ في القرار الصيدلاني أو اختيار الدواء المناسب للحالة.");
+        }
+
+        // 3. Check counseling (max 25 pts)
+        const correctSelected = checkedBoxes.filter(i => c.correctCounseling.includes(i)).length;
+        const wrongSelected = checkedBoxes.filter(i => !c.correctCounseling.includes(i)).length;
+        if (correctSelected === c.correctCounseling.length && wrongSelected === 0) {
+            casePoints += 25;
+            notes.push("✅ التثقيف الدوائي (Counseling) مكتمل ودقيق (+25 نقطة).");
+        } else {
+            const partial = Math.max(0, Math.round(((correctSelected - wrongSelected) / c.correctCounseling.length) * 25));
+            casePoints += partial;
+            notes.push(`⚠️ التثقيف الدوائي يحتاج تحسيناً (+${partial} نقطة).`);
+        }
+
+        score += casePoints;
+        document.getElementById('score-display').textContent = `النقاط: ${score}`;
+
+        caseResults.push({
+            title: `${c.name} (${c.category})`,
+            points: casePoints,
+            passed: isSafeDecision
+        });
+
+        // Show Feedback Modal
+        const feedbackBody = document.getElementById('feedback-body');
+        feedbackBody.innerHTML = `
+            <div class="feedback-banner ${isSafeDecision ? 'feedback-pass' : 'feedback-fail'}">
+                ${isSafeDecision ? 'أحسنت! تصرف سريري سليم وآمن للمريض.' : 'تنبيه سريري! القرار يعرّض المريض للخطر أو لا يعالج الحالة.'}
+                <div style="font-size: 0.9rem; margin-top: 4px;">النتيجة في هذه الحالة: ${casePoints} / 100</div>
+            </div>
+            <ul style="margin-bottom: 1rem; padding-right: 1.2rem; font-size: 0.92rem;">
+                ${notes.map(n => `<li style="margin-bottom: 4px;">${n}</li>`).join('')}
+            </ul>
+            <div class="rationale-box">
+                <h4>التفسير العلمي والصيدلاني (Clinical Rationale):</h4>
+                <p>${c.rationale}</p>
+            </div>
+        `;
+
+        document.getElementById('next-case-btn').textContent =
+            (currentCaseIdx === cases.length - 1) ? 'عرض النتيجة النهائية للتدريب 🎓' : 'الانتقال للحالة التالية ⬅';
+
+        document.getElementById('feedback-modal').style.display = 'flex';
+    }
+
+    function nextCase() {
+        closeModal('feedback-modal');
+        currentCaseIdx++;
+        if (currentCaseIdx < cases.length) {
+            loadCase(currentCaseIdx);
+        } else {
+            showEndScreen();
+        }
+    }
+
+    function showEndScreen() {
+        document.getElementById('game-container').style.display = 'none';
+        document.getElementById('end-screen').style.display = 'grid';
+
+        const maxScore = cases.length * 100;
+        const percentage = Math.round((score / maxScore) * 100);
+        document.getElementById('final-summary').textContent =
+            `حصلت على ${score} من ${maxScore} نقطة (${percentage}%)`;
+
+        const breakdown = document.getElementById('final-breakdown');
+        breakdown.innerHTML = `<h3 style="margin-bottom: 10px; color: var(--primary-dark);">ملخص أدائك في الحالات السريرية:</h3>` +
+            caseResults.map((r, i) => `
+                <div style="display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--border); background: ${r.passed ? '#f0fdf4' : '#fef2f2'}; margin-bottom: 6px; border-radius: 6px;">
+                    <span>${i + 1}. ${r.title}</span>
+                    <strong>${r.points} / 100</strong>
+                </div>
+            `).join('');
+    }
+
+    function restartGame() {
+        currentCaseIdx = 0;
+        score = 0;
+        caseResults = [];
+        document.getElementById('score-display').textContent = 'النقاط: 0';
+        document.getElementById('end-screen').style.display = 'none';
+        document.getElementById('game-container').style.display = 'grid';
+        loadCase(0);
+    }
+
+    // Initialize first case
+    loadCase(0);
+</script>
+
+</body>
+</html>
